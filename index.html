@@ -1,0 +1,758 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Always & Forever Protection Center</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#091426;color:#edf4ff;
+ font-family:Arial,sans-serif;padding:18px
+}
+header{
+ text-align:center;padding:25px 12px;
+ background:linear-gradient(135deg,#102b50,#17213d);
+ border:1px solid #315a91;border-radius:18px
+}
+h1{color:#76baff;margin:8px 0}
+header p{color:#ff9caf}
+main{max-width:850px;margin:20px auto}
+.card{
+ background:#12233b;border:1px solid #29466b;
+ padding:18px;border-radius:14px;margin-bottom:16px
+}
+h2{color:#8cc5ff;font-size:19px}
+input,textarea{
+ width:100%;padding:12px;margin:7px 0;
+ border-radius:8px;border:1px solid #456386;
+ background:#091729;color:white;font-size:15px
+}
+textarea{min-height:95px;resize:vertical}
+button,.action{
+ display:inline-block;background:#1764ad;color:white;
+ padding:11px 15px;border:0;border-radius:8px;
+ cursor:pointer;font-size:14px;text-decoration:none;
+ margin:5px 3px 5px 0
+}
+button:hover,.action:hover{background:#2786db}
+.danger{background:#a92342}
+.secondary{background:#344966}
+.small{font-size:12px;color:#b5c6dc;line-height:1.5}
+.entry{
+ background:#0b192b;padding:12px;border-radius:9px;
+ margin-top:9px;overflow-wrap:anywhere
+}
+footer{text-align:center;color:#92a6c1;padding:20px}
+</style>
+</head>
+<body>
+<header>
+ <div style="font-size:35px">🛡️ ❤️ 💙</div>
+ <h1>ALWAYS & FOREVER</h1>
+ <h3>PROTECTION CENTER 1.0</h3>
+ <p>DALE & MELISSA</p>
+ <div class="small">Safety • Privacy • Trust • Respect</div>
+</header>
+
+<main>
+
+<section class="card">
+ <h2>🚨 Emergency Help</h2>
+ <p>If you or Melissa are in immediate danger, get somewhere safe
+ and call emergency services.</p>
+ <a class="action danger" href="tel:911">Call 911</a>
+ <p class="small">The call link may not work on every Chromebook.
+ You can use a phone to call 911. Never rely on this website
+ as your only way to get emergency help.</p>
+</section>
+
+<section class="card">
+ <h2>📞 Trusted Emergency Contacts</h2>
+ <input id="contactName" placeholder="Contact name">
+ <input id="contactPhone" type="tel" placeholder="Phone number">
+ <button onclick="addContact()">Save Contact</button>
+ <div id="contacts"></div>
+</section>
+
+<section class="card">
+ <h2>🛡️ Personal Safety Plan</h2>
+ <p class="small">Write down where to go and who to contact
+ if either of you feels unsafe.</p>
+ <textarea id="safetyPlan" placeholder="Our safe place, trusted adults, and steps to take..."></textarea>
+ <button onclick="savePlan()">Save Safety Plan</button>
+ <span id="planStatus" class="small"></span>
+</section>
+
+<section class="card">
+ <h2>💙 Safety Check-In</h2>
+ <p>Record when you have checked in and are safe.</p>
+ <button onclick="checkIn()">I'm Safe — Check In</button>
+ <div id="checkins"></div>
+ <button class="secondary" onclick="clearCheckins()">Clear Check-In History</button>
+ <p class="small">This records a check-in on this device.
+ It does not send your location or notify Melissa.</p>
+</section>
+
+<section class="card">
+ <h2>🔒 Private Notes</h2>
+ <textarea id="privateNotes" placeholder="Write a personal note here..."></textarea>
+ <button onclick="saveNotes()">Save Notes</button>
+ <button class="secondary" onclick="loadNotes()">Reload Notes</button>
+ <p id="notesStatus" class="small"></p>
+ <p class="small">Notes are stored in this browser, not in a
+ secure online account. Anyone with access to this browser
+ profile may be able to see them.</p>
+</section>
+
+<section class="card">
+ <h2>❤️ Relationship Protection</h2>
+ <div class="entry">1. Talk to each other before believing rumors.</div>
+ <div class="entry">2. Respect each other's boundaries.</div>
+ <div class="entry">3. Do not threaten, intimidate, or fight anyone.</div>
+ <div class="entry">4. Do not share passwords or private messages.</div>
+ <div class="entry">5. Ask a trusted adult for help if someone threatens either of you.</div>
+</section>
+
+<section class="card">
+ <h2>🔐 Online Account Safety</h2>
+ <div class="entry">Use unique passwords for important accounts.</div>
+ <div class="entry">Turn on two-factor authentication where available.</div>
+ <div class="entry">Never share verification codes.</div>
+ <div class="entry">Block and report threatening accounts.</div>
+ <div class="entry">Do not install unknown apps or files.</div>
+</section>
+
+</main>
+
+<footer>
+ ALWAYS & FOREVER ❤️💙<br>
+ Protection Center 1.0<br>
+ <span class="small">Built for safety, trust, and respect.</span>
+</footer>
+
+<script>
+const getData = (key, fallback) => {
+ try {
+  const value = localStorage.getItem(key);
+  return value === null ? fallback : JSON.parse(value);
+ } catch(e) {
+  return fallback;
+ }
+};
+
+function saveData(key,value){
+ try {
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ } catch(e) {
+  alert("Could not save. Check browser storage settings.");
+  return false;
+ }
+}
+
+let contacts = getData("af_contacts",[]);
+let checkins = getData("af_checkins",[]);
+
+function renderContacts(){
+ const area=document.getElementById("contacts");
+ area.innerHTML="";
+ contacts.forEach((c,i)=>{
+  const div=document.createElement("div");
+  div.className="entry";
+  const name=document.createElement("strong");
+  name.textContent=c.name+" — ";
+  const phone=document.createElement("span");
+  phone.textContent=c.phone+" ";
+  const call=document.createElement("a");
+  call.className="action";
+  call.textContent="Call";
+  call.href="tel:"+c.phone.replace(/[^\d+]/g,"");
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Delete";
+  remove.onclick=()=>deleteContact(i);
+  div.append(name,phone,call,remove);
+  area.appendChild(div);
+ });
+}
+
+function addContact(){
+ const name=document.getElementById("contactName").value.trim();
+ const phone=document.getElementById("contactPhone").value.trim();
+ if(!name||!phone){alert("Enter a name and phone number.");return;}
+ contacts.push({name,phone});
+ if(saveData("af_contacts",contacts)){
+  document.getElementById("contactName").value="";
+  document.getElementById("contactPhone").value="";
+  renderContacts();
+ }
+}
+
+function deleteContact(i){
+ if(!confirm("Delete this contact?"))return;
+ contacts.splice(i,1);
+ saveData("af_contacts",contacts);
+ renderContacts();
+}
+
+function savePlan(){
+ const value=document.getElementById("safetyPlan").value;
+ if(saveData("af_plan",value)){
+  document.getElementById("planStatus").textContent="Safety plan saved.";
+ }
+}
+
+function loadPlan(){
+ document.getElementById("safetyPlan").value=getData("af_plan","");
+}
+
+function checkIn(){
+ checkins.unshift(new Date().toLocaleString());
+ if(checkins.length>30)checkins=checkins.slice(0,30);
+ if(saveData("af_checkins",checkins))renderCheckins();
+}
+
+function renderCheckins(){
+ const area=document.getElementById("checkins");
+ area.innerHTML="";
+ checkins.forEach(date=>{
+  const div=document.createElement("div");
+  div.className="entry";
+  div.textContent="✅ Safe check-in: "+date;
+  area.appendChild(div);
+ });
+}
+
+function clearCheckins(){
+ if(!confirm("Clear all check-in history?"))return;
+ checkins=[];
+ saveData("af_checkins",checkins);
+ renderCheckins();
+}
+
+function saveNotes(){
+ const notes=document.getElementById("privateNotes").value;
+ if(saveData("af_notes",notes)){
+  document.getElementById("notesStatus").textContent="Notes saved.";
+ }
+}
+
+function loadNotes(){
+ document.getElementById("privateNotes").value=getData("af_notes","");
+ document.getElementById("notesStatus").textContent="Notes loaded.";
+}
+
+renderContacts();
+renderCheckins();
+loadPlan();
+loadNotes();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Always & Forever Protection Center</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#091426;color:#edf4ff;
+ font-family:Arial,sans-serif;padding:18px
+}
+header{
+ text-align:center;padding:25px 12px;
+ background:linear-gradient(135deg,#102b50,#17213d);
+ border:1px solid #315a91;border-radius:18px
+}
+h1{color:#76baff;margin:8px 0}
+header p{color:#ff9caf}
+main{max-width:850px;margin:20px auto}
+.card{
+ background:#12233b;border:1px solid #29466b;
+ padding:18px;border-radius:14px;margin-bottom:16px
+}
+h2{color:#8cc5ff;font-size:19px}
+input,textarea{
+ width:100%;padding:12px;margin:7px 0;
+ border-radius:8px;border:1px solid #456386;
+ background:#091729;color:white;font-size:15px
+}
+textarea{min-height:95px;resize:vertical}
+button,.action{
+ display:inline-block;background:#1764ad;color:white;
+ padding:11px 15px;border:0;border-radius:8px;
+ cursor:pointer;font-size:14px;text-decoration:none;
+ margin:5px 3px 5px 0
+}
+button:hover,.action:hover{background:#2786db}
+.danger{background:#a92342}
+.secondary{background:#344966}
+.small{font-size:12px;color:#b5c6dc;line-height:1.5}
+.entry{
+ background:#0b192b;padding:12px;border-radius:9px;
+ margin-top:9px;overflow-wrap:anywhere
+}
+footer{text-align:center;color:#92a6c1;padding:20px}
+</style>
+</head>
+<body>
+<header>
+ <div style="font-size:35px">🛡️ ❤️ 💙</div>
+ <h1>ALWAYS & FOREVER</h1>
+ <h3>PROTECTION CENTER 1.0</h3>
+ <p>DALE & MELISSA</p>
+ <div class="small">Safety • Privacy • Trust • Respect</div>
+</header>
+
+<main>
+
+<section class="card">
+ <h2>🚨 Emergency Help</h2>
+ <p>If you or Melissa are in immediate danger, get somewhere safe
+ and call emergency services.</p>
+ <a class="action danger" href="tel:911">Call 911</a>
+ <p class="small">The call link may not work on every Chromebook.
+ You can use a phone to call 911. Never rely on this website
+ as your only way to get emergency help.</p>
+</section>
+
+<section class="card">
+ <h2>📞 Trusted Emergency Contacts</h2>
+ <input id="contactName" placeholder="Contact name">
+ <input id="contactPhone" type="tel" placeholder="Phone number">
+ <button onclick="addContact()">Save Contact</button>
+ <div id="contacts"></div>
+</section>
+
+<section class="card">
+ <h2>🛡️ Personal Safety Plan</h2>
+ <p class="small">Write down where to go and who to contact
+ if either of you feels unsafe.</p>
+ <textarea id="safetyPlan" placeholder="Our safe place, trusted adults, and steps to take..."></textarea>
+ <button onclick="savePlan()">Save Safety Plan</button>
+ <span id="planStatus" class="small"></span>
+</section>
+
+<section class="card">
+ <h2>💙 Safety Check-In</h2>
+ <p>Record when you have checked in and are safe.</p>
+ <button onclick="checkIn()">I'm Safe — Check In</button>
+ <div id="checkins"></div>
+ <button class="secondary" onclick="clearCheckins()">Clear Check-In History</button>
+ <p class="small">This records a check-in on this device.
+ It does not send your location or notify Melissa.</p>
+</section>
+
+<section class="card">
+ <h2>🔒 Private Notes</h2>
+ <textarea id="privateNotes" placeholder="Write a personal note here..."></textarea>
+ <button onclick="saveNotes()">Save Notes</button>
+ <button class="secondary" onclick="loadNotes()">Reload Notes</button>
+ <p id="notesStatus" class="small"></p>
+ <p class="small">Notes are stored in this browser, not in a
+ secure online account. Anyone with access to this browser
+ profile may be able to see them.</p>
+</section>
+
+<section class="card">
+ <h2>❤️ Relationship Protection</h2>
+ <div class="entry">1. Talk to each other before believing rumors.</div>
+ <div class="entry">2. Respect each other's boundaries.</div>
+ <div class="entry">3. Do not threaten, intimidate, or fight anyone.</div>
+ <div class="entry">4. Do not share passwords or private messages.</div>
+ <div class="entry">5. Ask a trusted adult for help if someone threatens either of you.</div>
+</section>
+
+<section class="card">
+ <h2>🔐 Online Account Safety</h2>
+ <div class="entry">Use unique passwords for important accounts.</div>
+ <div class="entry">Turn on two-factor authentication where available.</div>
+ <div class="entry">Never share verification codes.</div>
+ <div class="entry">Block and report threatening accounts.</div>
+ <div class="entry">Do not install unknown apps or files.</div>
+</section>
+
+</main>
+
+<footer>
+ ALWAYS & FOREVER ❤️💙<br>
+ Protection Center 1.0<br>
+ <span class="small">Built for safety, trust, and respect.</span>
+</footer>
+
+<script>
+const getData = (key, fallback) => {
+ try {
+  const value = localStorage.getItem(key);
+  return value === null ? fallback : JSON.parse(value);
+ } catch(e) {
+  return fallback;
+ }
+};
+
+function saveData(key,value){
+ try {
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ } catch(e) {
+  alert("Could not save. Check browser storage settings.");
+  return false;
+ }
+}
+
+let contacts = getData("af_contacts",[]);
+let checkins = getData("af_checkins",[]);
+
+function renderContacts(){
+ const area=document.getElementById("contacts");
+ area.innerHTML="";
+ contacts.forEach((c,i)=>{
+  const div=document.createElement("div");
+  div.className="entry";
+  const name=document.createElement("strong");
+  name.textContent=c.name+" — ";
+  const phone=document.createElement("span");
+  phone.textContent=c.phone+" ";
+  const call=document.createElement("a");
+  call.className="action";
+  call.textContent="Call";
+  call.href="tel:"+c.phone.replace(/[^\d+]/g,"");
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Delete";
+  remove.onclick=()=>deleteContact(i);
+  div.append(name,phone,call,remove);
+  area.appendChild(div);
+ });
+}
+
+function addContact(){
+ const name=document.getElementById("contactName").value.trim();
+ const phone=document.getElementById("contactPhone").value.trim();
+ if(!name||!phone){alert("Enter a name and phone number.");return;}
+ contacts.push({name,phone});
+ if(saveData("af_contacts",contacts)){
+  document.getElementById("contactName").value="";
+  document.getElementById("contactPhone").value="";
+  renderContacts();
+ }
+}
+
+function deleteContact(i){
+ if(!confirm("Delete this contact?"))return;
+ contacts.splice(i,1);
+ saveData("af_contacts",contacts);
+ renderContacts();
+}
+
+function savePlan(){
+ const value=document.getElementById("safetyPlan").value;
+ if(saveData("af_plan",value)){
+  document.getElementById("planStatus").textContent="Safety plan saved.";
+ }
+}
+
+function loadPlan(){
+ document.getElementById("safetyPlan").value=getData("af_plan","");
+}
+
+function checkIn(){
+ checkins.unshift(new Date().toLocaleString());
+ if(checkins.length>30)checkins=checkins.slice(0,30);
+ if(saveData("af_checkins",checkins))renderCheckins();
+}
+
+function renderCheckins(){
+ const area=document.getElementById("checkins");
+ area.innerHTML="";
+ checkins.forEach(date=>{
+  const div=document.createElement("div");
+  div.className="entry";
+  div.textContent="✅ Safe check-in: "+date;
+  area.appendChild(div);
+ });
+}
+
+function clearCheckins(){
+ if(!confirm("Clear all check-in history?"))return;
+ checkins=[];
+ saveData("af_checkins",checkins);
+ renderCheckins();
+}
+
+function saveNotes(){
+ const notes=document.getElementById("privateNotes").value;
+ if(saveData("af_notes",notes)){
+  document.getElementById("notesStatus").textContent="Notes saved.";
+ }
+}
+
+function loadNotes(){
+ document.getElementById("privateNotes").value=getData("af_notes","");
+ document.getElementById("notesStatus").textContent="Notes loaded.";
+}
+
+renderContacts();
+renderCheckins();
+loadPlan();
+loadNotes();
+</script>
+</body>
+</html>
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Always & Forever Protection Center</title>
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;background:#091426;color:#edf4ff;
+ font-family:Arial,sans-serif;padding:18px
+}
+header{
+ text-align:center;padding:25px 12px;
+ background:linear-gradient(135deg,#102b50,#17213d);
+ border:1px solid #315a91;border-radius:18px
+}
+h1{color:#76baff;margin:8px 0}
+header p{color:#ff9caf}
+main{max-width:850px;margin:20px auto}
+.card{
+ background:#12233b;border:1px solid #29466b;
+ padding:18px;border-radius:14px;margin-bottom:16px
+}
+h2{color:#8cc5ff;font-size:19px}
+input,textarea{
+ width:100%;padding:12px;margin:7px 0;
+ border-radius:8px;border:1px solid #456386;
+ background:#091729;color:white;font-size:15px
+}
+textarea{min-height:95px;resize:vertical}
+button,.action{
+ display:inline-block;background:#1764ad;color:white;
+ padding:11px 15px;border:0;border-radius:8px;
+ cursor:pointer;font-size:14px;text-decoration:none;
+ margin:5px 3px 5px 0
+}
+button:hover,.action:hover{background:#2786db}
+.danger{background:#a92342}
+.secondary{background:#344966}
+.small{font-size:12px;color:#b5c6dc;line-height:1.5}
+.entry{
+ background:#0b192b;padding:12px;border-radius:9px;
+ margin-top:9px;overflow-wrap:anywhere
+}
+footer{text-align:center;color:#92a6c1;padding:20px}
+</style>
+</head>
+<body>
+<header>
+ <div style="font-size:35px">🛡️ ❤️ 💙</div>
+ <h1>ALWAYS & FOREVER</h1>
+ <h3>PROTECTION CENTER 1.0</h3>
+ <p>DALE & MELISSA</p>
+ <div class="small">Safety • Privacy • Trust • Respect</div>
+</header>
+
+<main>
+
+<section class="card">
+ <h2>🚨 Emergency Help</h2>
+ <p>If you or Melissa are in immediate danger, get somewhere safe
+ and call emergency services.</p>
+ <a class="action danger" href="tel:911">Call 911</a>
+ <p class="small">The call link may not work on every Chromebook.
+ You can use a phone to call 911. Never rely on this website
+ as your only way to get emergency help.</p>
+</section>
+
+<section class="card">
+ <h2>📞 Trusted Emergency Contacts</h2>
+ <input id="contactName" placeholder="Contact name">
+ <input id="contactPhone" type="tel" placeholder="Phone number">
+ <button onclick="addContact()">Save Contact</button>
+ <div id="contacts"></div>
+</section>
+
+<section class="card">
+ <h2>🛡️ Personal Safety Plan</h2>
+ <p class="small">Write down where to go and who to contact
+ if either of you feels unsafe.</p>
+ <textarea id="safetyPlan" placeholder="Our safe place, trusted adults, and steps to take..."></textarea>
+ <button onclick="savePlan()">Save Safety Plan</button>
+ <span id="planStatus" class="small"></span>
+</section>
+
+<section class="card">
+ <h2>💙 Safety Check-In</h2>
+ <p>Record when you have checked in and are safe.</p>
+ <button onclick="checkIn()">I'm Safe — Check In</button>
+ <div id="checkins"></div>
+ <button class="secondary" onclick="clearCheckins()">Clear Check-In History</button>
+ <p class="small">This records a check-in on this device.
+ It does not send your location or notify Melissa.</p>
+</section>
+
+<section class="card">
+ <h2>🔒 Private Notes</h2>
+ <textarea id="privateNotes" placeholder="Write a personal note here..."></textarea>
+ <button onclick="saveNotes()">Save Notes</button>
+ <button class="secondary" onclick="loadNotes()">Reload Notes</button>
+ <p id="notesStatus" class="small"></p>
+ <p class="small">Notes are stored in this browser, not in a
+ secure online account. Anyone with access to this browser
+ profile may be able to see them.</p>
+</section>
+
+<section class="card">
+ <h2>❤️ Relationship Protection</h2>
+ <div class="entry">1. Talk to each other before believing rumors.</div>
+ <div class="entry">2. Respect each other's boundaries.</div>
+ <div class="entry">3. Do not threaten, intimidate, or fight anyone.</div>
+ <div class="entry">4. Do not share passwords or private messages.</div>
+ <div class="entry">5. Ask a trusted adult for help if someone threatens either of you.</div>
+</section>
+
+<section class="card">
+ <h2>🔐 Online Account Safety</h2>
+ <div class="entry">Use unique passwords for important accounts.</div>
+ <div class="entry">Turn on two-factor authentication where available.</div>
+ <div class="entry">Never share verification codes.</div>
+ <div class="entry">Block and report threatening accounts.</div>
+ <div class="entry">Do not install unknown apps or files.</div>
+</section>
+
+</main>
+
+<footer>
+ ALWAYS & FOREVER ❤️💙<br>
+ Protection Center 1.0<br>
+ <span class="small">Built for safety, trust, and respect.</span>
+</footer>
+
+<script>
+const getData = (key, fallback) => {
+ try {
+  const value = localStorage.getItem(key);
+  return value === null ? fallback : JSON.parse(value);
+ } catch(e) {
+  return fallback;
+ }
+};
+
+function saveData(key,value){
+ try {
+  localStorage.setItem(key,JSON.stringify(value));
+  return true;
+ } catch(e) {
+  alert("Could not save. Check browser storage settings.");
+  return false;
+ }
+}
+
+let contacts = getData("af_contacts",[]);
+let checkins = getData("af_checkins",[]);
+
+function renderContacts(){
+ const area=document.getElementById("contacts");
+ area.innerHTML="";
+ contacts.forEach((c,i)=>{
+  const div=document.createElement("div");
+  div.className="entry";
+  const name=document.createElement("strong");
+  name.textContent=c.name+" — ";
+  const phone=document.createElement("span");
+  phone.textContent=c.phone+" ";
+  const call=document.createElement("a");
+  call.className="action";
+  call.textContent="Call";
+  call.href="tel:"+c.phone.replace(/[^\d+]/g,"");
+  const remove=document.createElement("button");
+  remove.className="danger";
+  remove.textContent="Delete";
+  remove.onclick=()=>deleteContact(i);
+  div.append(name,phone,call,remove);
+  area.appendChild(div);
+ });
+}
+
+function addContact(){
+ const name=document.getElementById("contactName").value.trim();
+ const phone=document.getElementById("contactPhone").value.trim();
+ if(!name||!phone){alert("Enter a name and phone number.");return;}
+ contacts.push({name,phone});
+ if(saveData("af_contacts",contacts)){
+  document.getElementById("contactName").value="";
+  document.getElementById("contactPhone").value="";
+  renderContacts();
+ }
+}
+
+function deleteContact(i){
+ if(!confirm("Delete this contact?"))return;
+ contacts.splice(i,1);
+ saveData("af_contacts",contacts);
+ renderContacts();
+}
+
+function savePlan(){
+ const value=document.getElementById("safetyPlan").value;
+ if(saveData("af_plan",value)){
+  document.getElementById("planStatus").textContent="Safety plan saved.";
+ }
+}
+
+function loadPlan(){
+ document.getElementById("safetyPlan").value=getData("af_plan","");
+}
+
+function checkIn(){
+ checkins.unshift(new Date().toLocaleString());
+ if(checkins.length>30)checkins=checkins.slice(0,30);
+ if(saveData("af_checkins",checkins))renderCheckins();
+}
+
+function renderCheckins(){
+ const area=document.getElementById("checkins");
+ area.innerHTML="";
+ checkins.forEach(date=>{
+  const div=document.createElement("div");
+  div.className="entry";
+  div.textContent="✅ Safe check-in: "+date;
+  area.appendChild(div);
+ });
+}
+
+function clearCheckins(){
+ if(!confirm("Clear all check-in history?"))return;
+ checkins=[];
+ saveData("af_checkins",checkins);
+ renderCheckins();
+}
+
+function saveNotes(){
+ const notes=document.getElementById("privateNotes").value;
+ if(saveData("af_notes",notes)){
+  document.getElementById("notesStatus").textContent="Notes saved.";
+ }
+}
+
+function loadNotes(){
+ document.getElementById("privateNotes").value=getData("af_notes","");
+ document.getElementById("notesStatus").textContent="Notes loaded.";
+}
+
+renderContacts();
+renderCheckins();
+loadPlan();
+loadNotes();
+</script>
+</body>
+</html>
